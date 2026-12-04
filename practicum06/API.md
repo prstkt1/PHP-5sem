@@ -58,6 +58,18 @@ POST `checkin` — `200`:
 {"success": false, "error": "Метод DELETE не підтримується для ресурсу habits"}
 ```
 
+## CSRF-захист
+
+Кожен POST потребує токена із заголовка `X-CSRF-Token` (інакше `403`).
+Токен видає `GET /api.php?resource=csrf`; cookie сесії треба зберігати:
+
+```
+curl -c c.txt -b c.txt "http://localhost:8000/api.php?resource=csrf"
+curl -c c.txt -b c.txt -X POST -H "X-CSRF-Token: ТОКЕН" "http://localhost:8000/api.php?resource=habits&action=checkin&id=1"
+```
+
+Наведені нижче POST-приклади без токена тепер повертають `403`.
+
 ## Запуск
 
 ```

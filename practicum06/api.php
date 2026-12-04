@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../security.php';
 
 header('Content-Type: application/json; charset=utf-8');
  
@@ -30,6 +31,7 @@ try {
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
     ]);
 } catch (PDOException $e) {
+    error_log((string)$e);
     fail(500, 'Помилка підключення до бази даних');
 }
  
@@ -77,7 +79,7 @@ function createHabit(PDO $pdo): void
 {
     $in = input();
 
-    $name = isset($in['name']) ? trim((string) $in['name']) : '';
+    $name = str($in['name'] ?? '');
     if ($name === '') {
         fail(400, 'Поле name обов\'язкове');
     }
@@ -136,6 +138,10 @@ $action   = $_GET['action'] ?? null;
 $id       = $_GET['id'] ?? null;
 
 try {
+    if ($resource === 'csrf' && $method === 'GET') {
+        header('Cache-Control: no-store');
+        ok(200, ['token' => csrfToken()]);
+    }
     if ($resource !== 'habits') {
         fail(404, 'Невідомий ресурс');
     }
@@ -150,6 +156,9 @@ try {
         }
         getHabit($pdo, $intId);
     } elseif ($method === 'POST') {
+        if (!csrfValid()) {
+            fail(403, 'Недійсний CSRF-токен');
+        }
         if ($action === null) {
             createHabit($pdo);
         } elseif ($action === 'checkin') {
@@ -161,6 +170,7 @@ try {
         header('Allow: GET, POST');
         fail(405, 'Метод ' . $method . ' не підтримується для ресурсу habits');
     }
-} catch (PDOException $e) {
+} catch (Throwable $e) {
+    error_log((string)$e);
     fail(500, 'Внутрішня помилка сервера');
 }

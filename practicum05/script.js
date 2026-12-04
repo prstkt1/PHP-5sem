@@ -2,6 +2,15 @@ const results = document.getElementById('results');
 const searchInput = document.getElementById('search');
 const addForm = document.getElementById('add-form');
 
+async function postJson(url, data) {
+    const { token } = await (await fetch('api_token.php')).json();
+    return fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': token },
+        body: JSON.stringify(data),
+    });
+}
+
 function showMessage(text, className = 'message') {
     results.innerHTML = '';
     const div = document.createElement('div');
@@ -68,11 +77,7 @@ addForm.addEventListener('submit', async (event) => {
     };
 
     try {
-        const response = await fetch('api_add.php', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-        });
+        const response = await postJson('api_add.php', payload);
         const data = await response.json();
         if (!response.ok) {
             throw new Error(data.error || 'Помилка ' + response.status);
@@ -87,11 +92,7 @@ addForm.addEventListener('submit', async (event) => {
 
 async function checkin(id, streakElement) {
     try {
-        const response = await fetch('api_checkin.php', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id }),
-        });
+        const response = await postJson('api_checkin.php', { id });
         const data = await response.json();
         if (!response.ok) {
             throw new Error(data.error || 'Помилка ' + response.status);

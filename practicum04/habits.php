@@ -75,7 +75,7 @@ function validateHabit(string $name, string $target, string $streak): array
     if (filter_var($target, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 7]]) === false) {
         $errors[] = 'Ціль на тиждень — ціле число від 1 до 7.';
     }
-    if (filter_var($streak, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]) === false) {
+    if (filter_var($streak, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 100000]]) === false) {
         $errors[] = 'Серія — ціле невід’ємне число.';
     }
     return $errors;

@@ -5,10 +5,14 @@ require_once 'habits.php';
 $errors = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!csrfValid()) {
+        http_response_code(403);
+        exit('Недійсний CSRF-токен');
+    }
     $id     = (int)($_POST['id'] ?? 0);
-    $name   = trim($_POST['name'] ?? '');
-    $target = trim($_POST['target_per_week'] ?? '');
-    $streak = trim($_POST['current_streak'] ?? '');
+    $name   = str($_POST['name'] ?? '');
+    $target = str($_POST['target_per_week'] ?? '');
+    $streak = str($_POST['current_streak'] ?? '');
 
     $errors = validateHabit($name, $target, $streak);
 
@@ -47,6 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php endforeach; ?>
 
     <form action="edit.php" method="post">
+        <?= csrfField() ?>
         <input type="hidden" name="id" value="<?= (int)$habit['id'] ?>">
         <label>Назва:
             <input type="text" name="name" maxlength="100" required

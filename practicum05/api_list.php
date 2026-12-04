@@ -2,7 +2,7 @@
 require_once 'db.php';
 header('Content-Type: application/json; charset=utf-8');
 
-$q = trim($_GET['q'] ?? '');
+$q = str($_GET['q'] ?? '');
 
 if ($q !== '') {
     $stmt = $pdo->prepare(

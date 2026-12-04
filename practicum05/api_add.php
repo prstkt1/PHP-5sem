@@ -8,15 +8,21 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
+if (!csrfValid()) {
+    http_response_code(403);
+    echo json_encode(['error' => 'Недійсний CSRF-токен'], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 $input = json_decode(file_get_contents('php://input'), true);
 if (!is_array($input)) {
     $input = $_POST;
 }
 
-$name   = trim($input['name'] ?? '');
+$name   = str($input['name'] ?? '');
 $target = filter_var($input['target_per_week'] ?? null, FILTER_VALIDATE_INT);
 
-if ($name === '' || $target === false || $target < 1 || $target > 7) {
+if ($name === '' || mb_strlen($name) > 100 || $target === false || $target < 1 || $target > 7) {
     http_response_code(422);
     echo json_encode(['error' => 'Назва обов\'язкова, а ціль на тиждень - ціле число від 1 до 7']);
     exit;

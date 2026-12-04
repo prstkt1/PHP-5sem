@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../security.php';
 $pdo = new PDO(
     'mysql:host=localhost;dbname=habits_db;charset=utf8mb4',
     'habits',

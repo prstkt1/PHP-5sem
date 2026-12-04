@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../security.php';
 
 $host = 'localhost';
 $db   = 'practicum4';
@@ -17,7 +18,9 @@ $options = [
 try {
     $pdo = new PDO($dsn, $user, $pass, $options);
 } catch (PDOException $e) {
-    exit('Помилка підключення до бази даних: ' . htmlspecialchars($e->getMessage()));
+    error_log((string)$e);
+    http_response_code(500);
+    exit('Помилка підключення до бази даних');
 }
 
 return $pdo;

@@ -3,6 +3,7 @@ require_once 'db.php';
 require_once 'habits.php';
 
 $habits = listAll($pdo);
+csrfToken();
 ?>
 <!DOCTYPE html>
 <html lang="uk">
@@ -42,7 +43,8 @@ $habits = listAll($pdo);
                     <td>
                         <a href="edit.php?id=<?= (int)$h['id'] ?>">Редагувати</a>
                         <form class="inline" action="delete.php" method="post"
-                              onsubmit="return confirm('Видалити звичку «<?= htmlspecialchars(addslashes($h['name']), ENT_QUOTES) ?>»?');">
+                              onsubmit="return confirm(<?= htmlspecialchars(json_encode('Видалити звичку «' . $h['name'] . '»?', JSON_UNESCAPED_UNICODE), ENT_QUOTES) ?>);">
+                            <?= csrfField() ?>
                             <input type="hidden" name="id" value="<?= (int)$h['id'] ?>">
                             <button type="submit">Видалити</button>
                         </form>
@@ -55,6 +57,7 @@ $habits = listAll($pdo);
     <fieldset>
         <legend>Додати звичку</legend>
         <form action="add.php" method="post">
+            <?= csrfField() ?>
             <label>Назва:
                 <input type="text" name="name" maxlength="100" required>
             </label>

@@ -1,5 +1,7 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/../security.php';
+csrfToken();
 
 $errors = [];
 $success = false;
@@ -8,8 +10,12 @@ $name = '';
 $targetPerWeek = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $name = trim($_POST['name'] ?? '');
-    $targetPerWeek = trim($_POST['targetPerWeek'] ?? '');
+    if (!csrfValid()) {
+        http_response_code(403);
+        exit('Недійсний CSRF-токен');
+    }
+    $name = str($_POST['name'] ?? '');
+    $targetPerWeek = str($_POST['targetPerWeek'] ?? '');
 
     if ($name === '') {
         $errors['name'] = 'Назва звички обов\'язкова.';
@@ -40,6 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php endif; ?>
 
 <form method="post" action="form.php" id="habitForm" novalidate>
+  <?= csrfField() ?>
   <label for="name">Назва звички</label>
   <input type="text" id="name" name="name" required
          value="<?= htmlspecialchars($name) ?>">

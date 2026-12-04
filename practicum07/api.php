@@ -1,6 +1,7 @@
 <?php
 $start = microtime(true); 
 
+require_once __DIR__ . '/../security.php';
 require_once __DIR__ . '/lib/CountingPDO.php';
 require_once __DIR__ . '/lib/cache.php';
 require_once __DIR__ . '/lib/HabitRepository.php';
@@ -38,6 +39,11 @@ try {
     $config = require __DIR__ . '/config.php';
     $repo   = new HabitRepository(new CountingPDO($config['dsn'], $config['user'], $config['pass']));
 
+    if (($_GET['resource'] ?? '') === 'csrf' && $_SERVER['REQUEST_METHOD'] === 'GET') {
+        header('Cache-Control: no-store');
+        respond(200, true, ['token' => csrfToken()]);
+    }
+
     if (($_GET['resource'] ?? '') !== 'habits') {
         respond(404, false, 'Невідомий ресурс');
     }
@@ -65,6 +71,9 @@ try {
     }
 
     if ($method === 'POST') {
+        if (!csrfValid()) {
+            respond(403, false, 'Недійсний CSRF-токен');
+        }
         $input = json_decode(file_get_contents('php://input'), true);
         $input = is_array($input) ? $input : $_POST;
 

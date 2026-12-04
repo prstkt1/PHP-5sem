@@ -6,10 +6,14 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: index.php');
     exit;
 }
+if (!csrfValid()) {
+    http_response_code(403);
+    exit('Недійсний CSRF-токен');
+}
 
-$name   = trim($_POST['name'] ?? '');
-$target = trim($_POST['target_per_week'] ?? '');
-$streak = trim($_POST['current_streak'] ?? '0');
+$name   = str($_POST['name'] ?? '');
+$target = str($_POST['target_per_week'] ?? '');
+$streak = str($_POST['current_streak'] ?? '0');
 
 $errors = validateHabit($name, $target, $streak);
 
